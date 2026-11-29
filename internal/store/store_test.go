@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/dustloom/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/loom"
 )
 
 const examplesRoot = "../../examples/Projects"

@@ -11,8 +11,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/dustloom/dustloom/internal/loom"
-	"github.com/dustloom/dustloom/internal/store"
+	"github.com/blackfish9663/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/store"
 )
 
 // workspace copies the examples to a temporary root and, if indexed, indexes it.

@@ -334,7 +334,7 @@ jobs:
           # token: ${{ secrets.LOOM_PLATFORM_TOKEN }}  # needed if the repository is private
       - name: Install Dustloom
         run: |
-          curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: dustloom check .. --format github
         working-directory: repo
@@ -358,4 +358,4 @@ silently. See [cli.md → `check`](cli.md#check).
 The install script downloads the latest release binary in a second, with no Go toolchain
 needed (see [install.md](install.md)). Pin a version with `DUSTLOOM_VERSION=v0.1.0` in
 front of `sh`, so CI and developers use the same rules. If your CI already has Go,
-`go install github.com/dustloom/dustloom/cmd/dustloom@v0.1.0` works too.
+`go install github.com/blackfish9663/dustloom/cmd/dustloom@v0.1.0` works too.

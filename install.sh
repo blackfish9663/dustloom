@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the latest Dustloom release on macOS or Linux:
 #
-#   curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh | sh
 #
 # Environment variables:
 #   DUSTLOOM_VERSION      release to install, such as v0.1.0 (default: the latest)
@@ -9,7 +9,7 @@
 #   DUSTLOOM_DOWNLOAD_URL base URL to download from, for mirrors (default: GitHub Releases)
 set -eu
 
-repo=dustloom/dustloom
+repo=blackfish9663/dustloom
 
 fail() {
   echo "dustloom install: $*" >&2

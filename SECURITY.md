@@ -9,7 +9,7 @@ downloading the new archive.
 ## Reporting a vulnerability
 
 Please **do not open a public issue.** Report it privately through GitHub: open the
-[Security tab](https://github.com/dustloom/dustloom/security) of this repository and choose
+[Security tab](https://github.com/blackfish9663/dustloom/security) of this repository and choose
 **Report a vulnerability**.
 
 Include the Dustloom version (`dustloom version`), your operating system, what an attacker

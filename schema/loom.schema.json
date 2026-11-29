@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dustloom.dev/schema/loom/v1.json",
+  "$id": "https://raw.githubusercontent.com/blackfish9663/dustloom/main/schema/loom.schema.json",
   "title": "Dustloom architecture file (*.loom)",
   "description": "Declares entities (apps, web apps, and the Redis, Postgres, MySQL, MongoDB, Kafka, and RabbitMQ servers they use) and the links going out of them.",
   "type": "object",

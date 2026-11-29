@@ -1,6 +1,6 @@
 # `.loom` format cheat sheet (v1)
 
-Full reference: <https://github.com/dustloom/dustloom/blob/main/docs/loom-format.md>.
+Full reference: <https://github.com/blackfish9663/dustloom/blob/main/docs/loom-format.md>.
 
 ## File
 

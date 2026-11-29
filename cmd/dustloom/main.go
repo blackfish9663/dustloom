@@ -18,12 +18,12 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/dustloom/dustloom/internal/graph"
-	"github.com/dustloom/dustloom/internal/loom"
-	"github.com/dustloom/dustloom/internal/mcpserver"
-	"github.com/dustloom/dustloom/internal/store"
-	"github.com/dustloom/dustloom/internal/ui"
-	"github.com/dustloom/dustloom/web"
+	"github.com/blackfish9663/dustloom/internal/graph"
+	"github.com/blackfish9663/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/mcpserver"
+	"github.com/blackfish9663/dustloom/internal/store"
+	"github.com/blackfish9663/dustloom/internal/ui"
+	"github.com/blackfish9663/dustloom/web"
 )
 
 const usage = `Dustloom: index .loom architecture files and query the graph.

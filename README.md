@@ -7,7 +7,7 @@
 Small YAML files in each repo. One binary. A local graph you can query from the terminal,
 explore in 3D, or hand to your coding agent over MCP.
 
-[![CI](https://github.com/dustloom/dustloom/actions/workflows/ci.yml/badge.svg)](https://github.com/dustloom/dustloom/actions/workflows/ci.yml)
+[![CI](https://github.com/blackfish9663/dustloom/actions/workflows/ci.yml/badge.svg)](https://github.com/blackfish9663/dustloom/actions/workflows/ci.yml)
 ![Status: early](https://img.shields.io/badge/status-early%20MVP-orange)
 ![Format: v1 frozen](https://img.shields.io/badge/.loom%20format-v1%20frozen-brightgreen)
 ![Local only](https://img.shields.io/badge/network%20calls-none-blue)
@@ -96,14 +96,14 @@ choreography, RabbitMQ fan-out, monorepos, and prod-only and stage-only services
 Install the binary (macOS and Linux; Windows and other options in [Install](docs/install.md)):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
-# or, with Go: go install github.com/dustloom/dustloom/cmd/dustloom@latest
+curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh | sh
+# or, with Go: go install github.com/blackfish9663/dustloom/cmd/dustloom@latest
 ```
 
 Then open the example in the explorer:
 
 ```sh
-git clone https://github.com/dustloom/dustloom && cd dustloom
+git clone https://github.com/blackfish9663/dustloom && cd dustloom
 
 dustloom index examples/Projects
 dustloom ui    examples/Projects                       # http://127.0.0.1:7749/
@@ -223,7 +223,7 @@ most useful contribution right now.
 ## Contributing
 
 Issues and pull requests are welcome. Trying Dustloom on your own services and reporting
-[what was hard to declare](https://github.com/dustloom/dustloom/issues/new?template=hard_to_declare.yml)
+[what was hard to declare](https://github.com/blackfish9663/dustloom/issues/new?template=hard_to_declare.yml)
 is just as valuable as code. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and see the
 [changelog](CHANGELOG.md) for what changed. Please follow the
 [code of conduct](CODE_OF_CONDUCT.md), and report vulnerabilities privately as described in

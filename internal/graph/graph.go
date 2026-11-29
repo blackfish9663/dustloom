@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dustloom/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/loom"
 )
 
 // Graph indexes a workspace's edges by both ends.

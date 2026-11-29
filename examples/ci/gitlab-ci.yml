@@ -5,7 +5,7 @@ dustloom:
   image: alpine:3.20
   script:
     - apk add --no-cache curl git
-    - curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
+    - curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh | sh
     - export PATH="$HOME/.local/bin:$PATH"
     # Shared infrastructure (infra.loom). Remove these lines if you have none. The job
     # token needs read access to the project (CI/CD settings, job token allowlist).

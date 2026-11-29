@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/dustloom/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/loom"
 )
 
 // Resource is a named thing on an entity that a link uses: an endpoint of an

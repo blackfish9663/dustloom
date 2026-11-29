@@ -15,7 +15,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/dustloom/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/loom"
 )
 
 // SchemaVersion is kept in PRAGMA user_version. Create rebuilds a database with

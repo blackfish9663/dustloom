@@ -1,7 +1,7 @@
 ## Architecture file (`.loom`)
 
 This repository declares its services, and what each one talks to, in `.loom` (Dustloom
-format: https://github.com/dustloom/dustloom/blob/main/docs/loom-format.md). Other teams
+format: https://github.com/blackfish9663/dustloom/blob/main/docs/loom-format.md). Other teams
 and tools rely on it to see what breaks when something changes.
 
 - Read `.loom` before changing code that talks to other services, Redis, a database

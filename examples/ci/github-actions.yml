@@ -23,7 +23,7 @@ jobs:
           # token: ${{ secrets.LOOM_PLATFORM_TOKEN }}  # needed if the repository is private
       - name: Install Dustloom
         run: |
-          curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
+          curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # Links to services in repositories that are not checked out are warnings.
       # Add --strict in a job that checks out every repository.

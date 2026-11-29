@@ -10,9 +10,9 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/dustloom/dustloom/internal/graph"
-	"github.com/dustloom/dustloom/internal/loom"
-	"github.com/dustloom/dustloom/internal/store"
+	"github.com/blackfish9663/dustloom/internal/graph"
+	"github.com/blackfish9663/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/store"
 )
 
 // version is set at release time with -ldflags "-X main.version=v1.2.3".

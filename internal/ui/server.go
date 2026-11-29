@@ -17,10 +17,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dustloom/dustloom/internal/graph"
-	"github.com/dustloom/dustloom/internal/layout"
-	"github.com/dustloom/dustloom/internal/loom"
-	"github.com/dustloom/dustloom/internal/store"
+	"github.com/blackfish9663/dustloom/internal/graph"
+	"github.com/blackfish9663/dustloom/internal/layout"
+	"github.com/blackfish9663/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/store"
 )
 
 // Limits on what one request returns.

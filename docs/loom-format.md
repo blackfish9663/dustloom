@@ -17,7 +17,7 @@ Kafka and RabbitMQ. Dustloom joins `.loom` files from many repositories into one
 `app2/.loom`:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/dustloom/dustloom/main/schema/loom.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/blackfish9663/dustloom/main/schema/loom.schema.json
 loom: 1
 
 entities:
@@ -142,7 +142,7 @@ archive/2023/
 Editors need to be told that `.loom` is YAML, and where the schema is. Use a copy of
 [`schema/loom.schema.json`](../schema/loom.schema.json), or its URL in the Dustloom
 repository:
-`https://raw.githubusercontent.com/dustloom/dustloom/main/schema/loom.schema.json`.
+`https://raw.githubusercontent.com/blackfish9663/dustloom/main/schema/loom.schema.json`.
 
 **VS Code** (with the Red Hat YAML extension), in `.vscode/settings.json`:
 
@@ -150,7 +150,7 @@ repository:
 {
   "files.associations": { ".loom": "yaml", "*.loom": "yaml" },
   "yaml.schemas": {
-    "https://raw.githubusercontent.com/dustloom/dustloom/main/schema/loom.schema.json": [".loom", "*.loom"]
+    "https://raw.githubusercontent.com/blackfish9663/dustloom/main/schema/loom.schema.json": [".loom", "*.loom"]
   }
 }
 ```

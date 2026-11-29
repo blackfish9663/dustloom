@@ -7,11 +7,11 @@ Node.js. It runs on macOS, Linux, and Windows, on both amd64 (Intel, AMD) and ar
 ## macOS and Linux: install script
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh | sh
 ```
 
 The script picks the binary for your system and processor from the
-[latest release](https://github.com/dustloom/dustloom/releases/latest), checks it against
+[latest release](https://github.com/blackfish9663/dustloom/releases/latest), checks it against
 the release's `checksums.txt`, and installs it to `~/.local/bin`. It uses `curl` or
 `wget`, and needs no root access. [Read it first](../install.sh) if you prefer.
 
@@ -22,13 +22,13 @@ the release's `checksums.txt`, and installs it to `~/.local/bin`. It uses `curl`
 | `DUSTLOOM_DOWNLOAD_URL` | GitHub Releases | Download from a mirror that has the same file names |
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/blackfish9663/dustloom/main/install.sh \
   | DUSTLOOM_VERSION=v0.1.0 DUSTLOOM_INSTALL_DIR="$HOME/bin" sh
 ```
 
 ## Download a binary
 
-Every [release](https://github.com/dustloom/dustloom/releases) has an archive per
+Every [release](https://github.com/blackfish9663/dustloom/releases) has an archive per
 platform. Each contains the `dustloom` binary, the README, the license, and the notice.
 
 | System | Processor | File |
@@ -64,7 +64,7 @@ PowerShell.
 If you have Go 1.26 or later:
 
 ```sh
-go install github.com/dustloom/dustloom/cmd/dustloom@latest
+go install github.com/blackfish9663/dustloom/cmd/dustloom@latest
 ```
 
 The binary goes to `$(go env GOPATH)/bin` (usually `~/go/bin`), or to `$GOBIN` if it is
@@ -74,7 +74,7 @@ set. Make sure that directory is on your `PATH`. Pin a version with `@v0.1.0` in
 ## From source
 
 ```sh
-git clone https://github.com/dustloom/dustloom
+git clone https://github.com/blackfish9663/dustloom
 cd dustloom
 go build -o bin/dustloom ./cmd/dustloom
 ```

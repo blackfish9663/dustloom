@@ -11,9 +11,9 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/dustloom/dustloom/internal/graph"
-	"github.com/dustloom/dustloom/internal/loom"
-	"github.com/dustloom/dustloom/internal/store"
+	"github.com/blackfish9663/dustloom/internal/graph"
+	"github.com/blackfish9663/dustloom/internal/loom"
+	"github.com/blackfish9663/dustloom/internal/store"
 )
 
 const instructions = `Dustloom describes how services talk to each other across repositories:

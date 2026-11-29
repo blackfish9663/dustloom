@@ -1,4 +1,4 @@
-module github.com/dustloom/dustloom
+module github.com/blackfish9663/dustloom
 
 go 1.26.0
 
