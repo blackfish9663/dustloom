@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { margin: 0; -webkit-font-smoothing: antialiased; }
+* { scrollbar-width: thin; scrollbar-color: #1a3a40 transparent; }
+
+@layer components {
+  .panel { @apply bg-panel border border-line rounded-lg; }
+  .section-title { @apply text-[10px] uppercase tracking-[0.14em] text-muted mb-2; }
+  .field { @apply w-full bg-panel2 border border-line rounded-md px-2 py-1.5 text-sm text-ink outline-none focus:border-accent2; }
+  .btn { @apply px-2.5 py-1 rounded-md text-xs border border-line text-ink/90 hover:border-accent2 hover:text-ink transition-colors; }
+  .btn-on { @apply bg-accent/15 border-accent/60 text-accent; }
+  .chip { @apply inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] bg-panel2 border border-line; }
+  .label3d { @apply px-1.5 py-0.5 rounded bg-canvas/80 border border-line text-[11px] text-ink whitespace-nowrap font-mono; }
+}

@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: app1
+    name: API Gateway
+    system: shop
+    language: go
+    deploy:
+      - cluster: prod-eu
+        namespace: edge
+        env: prod
+      - cluster: stage-eu
+        namespace: edge
+        env: stage
+    links:
+      - type: http
+        to: app2
+        endpoints:
+          - POST /v1/orders
+          - GET /v1/orders/{id}
+        via: http://app2.orders.svc.cluster.local:8080
+      - type: http
+        to: app3
+        env: [prod]
+        endpoints:
+          - GET /v1/orders/{id}/status
+        note: Order status is served only in prod; app3 is not deployed to stage.

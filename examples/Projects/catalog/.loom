@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: catalog
+    name: Catalog
+    description: Merchants, menus, items, stock, and opening hours.
+    system: marketplace
+    owner: team-merchant
+    language: kotlin
+    deploy:
+      - { cluster: prod-eu, namespace: catalog, env: prod }
+      - { cluster: prod-us, namespace: catalog, env: prod }
+      - { cluster: stage-eu, namespace: catalog, env: stage }
+    links:
+      - type: postgres
+        to: pg-core
+        access: readwrite
+        database: catalog
+        tables: [merchants, menus, items, modifiers, opening_hours]
+      - type: redis
+        to: redis-cache
+        access: readwrite
+        db: 0
+        keys: ["menu:*", "merchant:*"]
+      - type: kafka
+        to: kafka-events
+        produce: [catalog.items-changed]
+        consume: [merchant.status-changed]
+        group: catalog

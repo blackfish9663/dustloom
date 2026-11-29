@@ -1,0 +1,2 @@
+{ "name": "order-status", "private": true, "main": "src/status.js",
+  "dependencies": { "express": "^4.19.0", "redis": "^4.6.0" } }

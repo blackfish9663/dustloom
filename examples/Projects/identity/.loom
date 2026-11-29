@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: identity
+    name: Identity
+    description: Sign-up, login (password, OTP, OAuth), sessions, and user profiles.
+    system: identity
+    owner: team-platform
+    tags: [tier-0, pii]
+    language: go
+    deploy:
+      - { cluster: prod-eu, namespace: identity, env: prod }
+      - { cluster: prod-us, namespace: identity, env: prod }
+      - { cluster: stage-eu, namespace: identity, env: stage }
+    links:
+      - type: postgres
+        to: pg-core
+        access: readwrite
+        database: identity
+        tables: [users, credentials, oauth_links, addresses]
+        via: DATABASE_URL
+      - type: redis
+        to: redis-sessions
+        access: readwrite
+        keys: ["session:*", "apitoken:*", "otp:*"]
+      - type: kafka
+        to: kafka-events
+        produce: [users.registered, users.deleted]

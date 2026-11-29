@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: loyalty
+    name: Loyalty
+    description: Points and tiers earned on delivered orders.
+    system: engagement
+    owner: team-consumer
+    language: ruby
+    deploy:
+      - { cluster: prod-eu, namespace: engagement, env: prod }
+      - { cluster: prod-us, namespace: engagement, env: prod }
+      - { cluster: stage-eu, namespace: engagement, env: stage }
+    links:
+      - type: kafka
+        to: kafka-events
+        consume: [orders.delivered, orders.cancelled]
+        group: loyalty
+      - type: postgres
+        to: pg-core
+        access: readwrite
+        database: loyalty
+        tables: [points_ledger, tiers]

@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+# Shared infrastructure that no single repo owns.
+loom: 1
+
+entities:
+  - kind: redis
+    id: redis-cache
+    name: Redis cache
+    description: Shared cache / session store
+    mode: sentinel
+    deploy:
+      - cluster: prod-eu
+        namespace: infra
+        env: prod
+      - cluster: stage-eu
+        namespace: infra
+        env: stage
+
+  - kind: postgres
+    id: orders-db
+    name: Orders database
+    owner: team-orders
+    deploy:
+      - cluster: prod-eu
+        namespace: data
+        env: prod
+      - cluster: stage-eu
+        namespace: data
+        env: stage
+
+  - kind: mysql
+    id: billing-db
+    name: Billing database
+    owner: team-billing
+    deploy:
+      - cluster: prod-eu
+        namespace: data
+        env: prod
+      - cluster: stage-eu
+        namespace: data
+        env: stage
+
+  - kind: mongodb
+    id: events-mongo
+    name: Event store
+    description: Raw order events for analytics
+    deploy:
+      - cluster: prod-us
+        namespace: data
+        env: prod
+
+  - kind: kafka
+    id: kafka-main
+    name: Kafka
+    description: Event bus for domain events
+    tags: [platform]
+    deploy:
+      - cluster: prod-eu
+        namespace: kafka
+        env: prod
+      - cluster: stage-eu
+        namespace: kafka
+        env: stage
+
+  - kind: rabbitmq
+    id: rabbit-main
+    name: RabbitMQ
+    description: Task queues and notifications
+    tags: [platform]
+    deploy:
+      - cluster: prod-eu
+        namespace: rabbitmq
+        env: prod
+      - cluster: stage-eu
+        namespace: rabbitmq
+        env: stage

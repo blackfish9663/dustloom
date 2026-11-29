@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+# Monorepo: the merchant portal, its backend-for-frontend, and the menu import worker.
+loom: 1
+
+entities:
+  - kind: web-app
+    id: merchant-portal
+    name: Merchant portal
+    description: Restaurants and shops manage menus, accept orders, and see payouts.
+    system: merchant
+    owner: team-merchant
+    url: https://partners.example-delivery.com
+    framework: react
+    links:
+      - type: http
+        to: merchant-bff
+        endpoints:
+          - "* /bff/*"
+        via: https://partners.example-delivery.com/bff
+
+  - kind: app
+    id: merchant-bff
+    name: Merchant BFF
+    description: Backend for the merchant portal; pushes new orders to tablets over WebSocket.
+    system: merchant
+    owner: team-merchant
+    language: typescript
+    deploy:
+      - { cluster: prod-eu, namespace: merchant, env: prod }
+      - { cluster: stage-eu, namespace: merchant, env: stage }
+    links:
+      - type: http
+        to: catalog
+        endpoints:
+          - GET /v1/merchants/{id}/menu
+          - PATCH /v1/items/{id}
+          - PUT /v1/merchants/{id}/opening-hours
+        via: http://catalog.catalog.svc.cluster.local
+      - type: http
+        to: orders
+        endpoints:
+          - GET /v1/merchants/{id}/orders
+        via: http://orders.checkout.svc.cluster.local
+      - type: http
+        to: reporting
+        endpoints:
+          - GET /v1/reports/merchants/{id}/sales
+          - GET /v1/reports/merchants/{id}/payouts
+      - type: redis
+        to: redis-sessions
+        access: read
+        keys: ["session:*"]
+        via: SESSIONS_REDIS_URL
+      - type: kafka
+        to: kafka-events
+        produce: [merchant.order-decisions, merchant.status-changed]
+        consume: [orders.placed, orders.cancelled]
+        group: merchant-bff
+        via: KAFKA_BROKERS
+      - type: rabbitmq
+        to: rabbit-jobs
+        vhost: /merchant
+        publish:
+          - queue: menu-imports
+        via: AMQP_URL
+
+  - kind: app
+    id: menu-importer
+    name: Menu importer
+    description: Parses uploaded CSV and POS menus and writes them to the catalog.
+    system: merchant
+    owner: team-merchant
+    language: python
+    deploy:
+      - { cluster: prod-eu, namespace: merchant, env: prod }
+      - { cluster: stage-eu, namespace: merchant, env: stage }
+    links:
+      - type: rabbitmq
+        to: rabbit-jobs
+        vhost: /merchant
+        consume:
+          - queue: menu-imports
+      - type: http
+        to: catalog
+        endpoints:
+          - PUT /v1/merchants/{id}/menu

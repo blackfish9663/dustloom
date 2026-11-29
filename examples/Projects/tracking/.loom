@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: tracking
+    name: Tracking
+    description: Ingests courier GPS pings and streams live positions to customers.
+    system: logistics
+    owner: team-logistics
+    language: elixir
+    deploy:
+      - { cluster: prod-eu, namespace: logistics, env: prod }
+      - { cluster: prod-us, namespace: logistics, env: prod }
+      - { cluster: stage-eu, namespace: logistics, env: stage }
+    links:
+      - type: redis
+        to: redis-geo
+        access: readwrite
+        keys: ["courier:loc:*", "couriers:available:*"]
+      - type: kafka
+        to: kafka-events
+        produce: [courier.locations, deliveries.status-changed]
+        consume: [dispatch.courier-assigned]
+        group: tracking
+      - type: http
+        to: eta
+        env: [prod]
+        endpoints: ["GET /v1/eta/deliveries/{id}"]

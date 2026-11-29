@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+# Data platform monorepo: event archiving, merchant reporting, and an experimental recommender.
+loom: 1
+
+entities:
+  - kind: app
+    id: event-sink
+    name: Event sink
+    description: Archives domain events to the event lake for ML and reporting.
+    system: data
+    owner: team-data
+    language: java
+    deploy:
+      - { cluster: prod-eu, namespace: data, env: prod }
+      - { cluster: stage-eu, namespace: data, env: stage }
+    links:
+      - type: kafka
+        to: kafka-events
+        consume:
+          - orders.placed
+          - orders.delivered
+          - orders.cancelled
+          - courier.locations
+          - payments.captured
+          - catalog.items-changed
+        group: event-sink
+      - type: mongodb
+        to: events-lake
+        access: write
+        database: raw
+        collections: [order_events, courier_tracks, payment_events, catalog_events]
+
+  - kind: app
+    id: reporting
+    name: Merchant reporting
+    description: Sales and payout reports for merchants.
+    system: data
+    owner: team-data
+    language: python
+    deploy:
+      - { cluster: prod-eu, namespace: data, env: prod }
+      - { cluster: stage-eu, namespace: data, env: stage }
+    links:
+      - type: mongodb
+        to: events-lake
+        access: read
+        database: raw
+        collections: [order_events]
+      - type: mysql
+        to: finance-db
+        access: read
+        database: finance
+        tables: [merchant_balances, payout_batches]
+        note: Uses a read replica.
+
+  - kind: app
+    id: recs
+    name: Recommendations
+    description: Experimental "you might like" ranking. Stage only.
+    system: data
+    owner: team-discovery
+    tags: [experiment]
+    language: python
+    deploy:
+      - { cluster: stage-eu, namespace: data, env: stage }
+    links:
+      - type: mongodb
+        to: events-lake
+        access: read
+        database: raw
+        collections: [order_events]
+      - type: redis
+        to: redis-cache
+        access: readwrite
+        db: 4
+        keys: ["recs:user:*"]

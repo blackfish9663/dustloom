@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: eta
+    name: ETA prediction
+    description: Gradient-boosted model predicting prep and travel time. GPU nodes, prod only.
+    system: logistics
+    owner: team-data
+    tags: [ml]
+    language: python
+    deploy:
+      - { cluster: prod-eu, namespace: ml, env: prod }
+      - { cluster: prod-us, namespace: ml, env: prod }
+    links:
+      - type: redis
+        to: redis-geo
+        access: read
+        keys: ["courier:loc:*"]
+      - type: mongodb
+        to: events-lake
+        access: read
+        database: features
+        collections: [trip_history, merchant_prep_times]

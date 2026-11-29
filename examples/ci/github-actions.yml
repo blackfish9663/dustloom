@@ -1,0 +1,31 @@
+# Copy to .github/workflows/dustloom.yml in a repository that has a .loom file.
+# Checks this repository's .loom together with the shared infrastructure, and shows
+# problems as annotations on the pull request.
+name: dustloom
+
+on: [pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      # Shared infrastructure (infra.loom). Remove this step if you have none.
+      - uses: actions/checkout@v4
+        with:
+          repository: your-org/loom-platform
+          path: loom-platform
+          # token: ${{ secrets.LOOM_PLATFORM_TOKEN }}  # needed if the repository is private
+      - name: Install Dustloom
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/dustloom/dustloom/main/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      # Links to services in repositories that are not checked out are warnings.
+      # Add --strict in a job that checks out every repository.
+      - run: dustloom check .. --format github
+        working-directory: repo

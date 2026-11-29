@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: app3
+    name: Order Status
+    description: Reads order status data from Redis.
+    system: shop
+    language: node
+    deploy:
+      - cluster: prod-us
+        namespace: workers
+        env: prod
+    links:
+      - type: redis
+        to: redis-cache
+        access: read
+        db: 1
+        keys: ["order:*"]

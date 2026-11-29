@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: app2
+    name: Orders Service
+    description: Receives HTTP requests, stores orders, and announces them.
+    system: shop
+    owner: team-orders
+    tags: [orders, critical]
+    language: python
+    deploy:
+      - cluster: prod-eu
+        namespace: orders
+        env: prod
+      - cluster: stage-eu
+        namespace: orders
+        env: stage
+    links:
+      - type: redis
+        to: redis-cache
+        access: write
+        db: 1
+        keys: ["order:*"]
+        via: REDIS_URL
+      - type: postgres
+        to: orders-db
+        access: readwrite
+        database: orders
+        tables: [orders, order_items]
+        via: DATABASE_URL
+      - type: kafka
+        to: kafka-main
+        produce: [orders.created, orders.cancelled]
+        via: KAFKA_BROKERS
+      - type: rabbitmq
+        to: rabbit-main
+        vhost: /shop
+        publish:
+          - exchange: orders
+            routing_keys: [order.created, order.cancelled]
+          - queue: emails
+        via: AMQP_URL

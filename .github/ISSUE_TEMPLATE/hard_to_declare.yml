@@ -1,0 +1,26 @@
+name: Hard to declare
+description: Something in your architecture that .loom cannot describe, or only awkwardly.
+labels: [format-feedback]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most useful feedback right now. Tell us what you tried to declare, even if you found a workaround.
+  - type: textarea
+    id: architecture
+    attributes:
+      label: What you wanted to describe
+      description: The services, servers, and how they talk, in your own words. Rename private names freely.
+    validations:
+      required: true
+  - type: textarea
+    id: attempt
+    attributes:
+      label: What you wrote
+      description: The .loom you ended up with, or the error you got.
+      render: yaml
+  - type: textarea
+    id: question
+    attributes:
+      label: The question you wanted answered
+      description: For example "who reads this Redis key?" or "what breaks if this queue stops?".

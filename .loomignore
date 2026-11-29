@@ -1,0 +1,4 @@
+# Keep the example workspace out of graphs built from a parent directory,
+# such as ~/Projects. Scan examples/Projects directly to use it.
+examples/
+agents/evals/workspace/

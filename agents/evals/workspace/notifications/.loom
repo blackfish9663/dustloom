@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: notifications
+    name: Notifications
+    description: Sends order emails.
+    system: shop
+    owner: team-web
+    language: node
+    deploy:
+      - cluster: prod-eu
+        namespace: notifications
+        env: prod
+      - cluster: stage-eu
+        namespace: notifications
+        env: stage
+    links:
+      - type: rabbitmq
+        to: rabbit-main
+        vhost: /shop
+        consume:
+          - queue: notifications.order-events
+            exchange: orders
+            routing_keys: ["order.*"]
+          - queue: emails

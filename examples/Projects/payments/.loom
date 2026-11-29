@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+# Payments repo: the payments API, the nightly payout job, and the database they own.
+loom: 1
+
+entities:
+  - kind: app
+    id: payments
+    name: Payments
+    description: Card and wallet payments through external PSPs (not modeled), refunds, ledger.
+    system: payments
+    owner: team-payments
+    tags: [tier-0, pci]
+    language: go
+    deploy:
+      - { cluster: prod-eu, namespace: payments, env: prod }
+      - { cluster: prod-us, namespace: payments, env: prod }
+      - { cluster: stage-eu, namespace: payments, env: stage }
+    links:
+      - type: http
+        to: fraud
+        endpoints: [POST /v1/score]
+        note: Fails open after 150 ms; payments under 20 EUR skip scoring.
+      - type: postgres
+        to: payments-db
+        access: readwrite
+        tables: [payment_intents, captures, refunds, ledger_entries]
+        via: PAYMENTS_DB_DSN
+      - type: kafka
+        to: kafka-events
+        produce: [payments.authorized, payments.captured, payments.failed, payments.refunded]
+        consume: [orders.cancelled]
+        group: payments-refunds
+
+  - kind: app
+    id: payouts
+    name: Payouts
+    description: Nightly job that settles merchant and courier earnings.
+    system: payments
+    owner: team-payments
+    language: go
+    deploy:
+      - { cluster: prod-eu, namespace: payments, env: prod }
+      - { cluster: stage-eu, namespace: payments, env: stage }
+    links:
+      - type: kafka
+        to: kafka-events
+        consume: [payments.captured, payments.refunded, orders.delivered]
+        group: payouts
+      - type: mysql
+        to: finance-db
+        access: readwrite
+        database: finance
+        tables: [merchant_balances, courier_earnings, payout_batches]
+      - type: rabbitmq
+        to: rabbit-jobs
+        vhost: /notify
+        publish:
+          - exchange: notifications
+            routing_keys: [payout.sent]
+
+  - kind: postgres
+    id: payments-db
+    name: Payments database
+    description: Isolated for PCI scope; only payments may connect.
+    owner: team-payments
+    tags: [pci]
+    deploy:
+      - { cluster: prod-eu, namespace: payments, env: prod }
+      - { cluster: prod-us, namespace: payments, env: prod }
+      - { cluster: stage-eu, namespace: payments, env: stage }

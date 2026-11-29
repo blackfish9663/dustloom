@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: web-app
+    id: courier-pwa
+    name: Courier app
+    description: Progressive web app couriers use to accept jobs and share their location.
+    system: logistics
+    owner: team-logistics
+    url: https://courier.example-delivery.com
+    framework: vue
+    links:
+      - type: http
+        to: api-gateway
+        endpoints:
+          - "* /v1/auth/*"
+          - GET /v1/courier/jobs
+          - POST /v1/courier/jobs/{id}/accept
+      - type: http
+        to: tracking
+        endpoints:
+          - POST /v1/couriers/{id}/location
+          - POST /v1/deliveries/{id}/status
+        via: https://track.example-delivery.com
+        note: Location pings bypass the gateway; tracking checks the courier token itself.

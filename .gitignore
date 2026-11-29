@@ -1,0 +1,10 @@
+# Local notes, never published
+/private/
+
+# Build output
+/bin/
+/dist/
+
+# Index output (any workspace, including examples/)
+.dustloom/
+/web/node_modules/

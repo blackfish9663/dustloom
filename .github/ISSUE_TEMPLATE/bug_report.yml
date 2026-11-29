@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work as documented.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and what it printed, and what you expected instead.
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: loom
+    attributes:
+      label: A .loom file that shows it
+      description: The smallest file (or files) that reproduce the problem, if any. Rename private services freely.
+      render: yaml
+  - type: input
+    id: version
+    attributes:
+      label: dustloom version
+      description: Output of `dustloom version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where
+      options: [CLI, MCP server, Graph explorer (UI), install script or binaries, docs]
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 15 on Apple silicon, Ubuntu 24.04 on x86-64, ...

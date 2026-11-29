@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+# The search team owns its own MongoDB (Atlas Search) read model.
+loom: 1
+
+entities:
+  - kind: app
+    id: search
+    name: Search
+    description: Finds merchants and dishes near an address; ranks with ETA and rating.
+    system: marketplace
+    owner: team-discovery
+    language: rust
+    deploy:
+      - { cluster: prod-eu, namespace: discovery, env: prod }
+      - { cluster: prod-us, namespace: discovery, env: prod }
+      - { cluster: stage-eu, namespace: discovery, env: stage }
+    links:
+      - type: kafka
+        to: kafka-events
+        consume: [catalog.items-changed, merchant.status-changed]
+        group: search-indexer
+      - type: mongodb
+        to: search-mongo
+        access: readwrite
+        database: search
+        collections: [merchant_docs, item_docs]
+      - type: http
+        to: eta
+        env: [prod]
+        endpoints: [POST /v1/eta/batch]
+        note: Stage ranks without ETA.
+
+  - kind: mongodb
+    id: search-mongo
+    name: Search index
+    owner: team-discovery
+    tags: [atlas-search]
+    deploy:
+      - { cluster: prod-eu, namespace: discovery, env: prod }
+      - { cluster: prod-us, namespace: discovery, env: prod }
+      - { cluster: stage-eu, namespace: discovery, env: stage }

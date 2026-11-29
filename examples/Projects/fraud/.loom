@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: fraud
+    name: Fraud scoring
+    description: Real-time risk score for payments and new accounts.
+    system: payments
+    owner: team-risk
+    language: python
+    deploy:
+      - { cluster: prod-eu, namespace: risk, env: prod }
+      - { cluster: prod-us, namespace: risk, env: prod }
+      - { cluster: stage-eu, namespace: risk, env: stage }
+    links:
+      - type: redis
+        to: redis-cache
+        access: readwrite
+        db: 3
+        keys: ["risk:device:*", "risk:velocity:*"]
+      - type: mongodb
+        to: events-lake
+        access: read
+        database: features
+        collections: [risk_features]
+      - type: kafka
+        to: kafka-events
+        consume: [users.registered, payments.failed, payments.refunded]
+        group: fraud-features

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: web-app
+    id: customer-web
+    name: Customer web
+    description: Browse restaurants and shops, order, and follow the delivery live.
+    system: marketplace
+    owner: team-consumer
+    url: https://www.example-delivery.com
+    framework: next
+    links:
+      - type: http
+        to: api-gateway
+        endpoints:
+          - "* /v1/auth/*"
+          - GET /v1/search
+          - GET /v1/merchants/{id}/menu
+          - "* /v1/cart"
+          - POST /v1/orders
+          - GET /v1/orders/{id}
+          - GET /v1/orders/{id}/track
+          - GET /v1/loyalty/me
+        via: https://api.example-delivery.com

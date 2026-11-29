@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: dispatch
+    name: Dispatch
+    description: Matches accepted orders to nearby couriers and offers them jobs.
+    system: logistics
+    owner: team-logistics
+    tags: [tier-0]
+    language: go
+    deploy:
+      - { cluster: prod-eu, namespace: logistics, env: prod }
+      - { cluster: prod-us, namespace: logistics, env: prod }
+      - { cluster: stage-eu, namespace: logistics, env: stage }
+    links:
+      - type: kafka
+        to: kafka-events
+        produce: [dispatch.courier-assigned, dispatch.supply-snapshot]
+        consume: [orders.accepted, orders.cancelled]
+        group: dispatch
+      - type: redis
+        to: redis-geo
+        access: read
+        keys: ["courier:loc:*", "couriers:available:*"]
+      - type: postgres
+        to: geo-db
+        access: readwrite
+        database: logistics
+        tables: [zones, assignments, courier_shifts]
+      - type: http
+        to: eta
+        env: [prod]
+        endpoints: [POST /v1/eta/batch]
+        note: Stage uses a straight-line distance heuristic instead.

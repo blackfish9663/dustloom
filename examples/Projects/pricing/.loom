@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: pricing
+    name: Pricing
+    description: Delivery fees, promotions, and surge pricing from live courier supply.
+    system: checkout
+    owner: team-checkout
+    language: python
+    deploy:
+      - { cluster: prod-eu, namespace: checkout, env: prod }
+      - { cluster: prod-us, namespace: checkout, env: prod }
+      - { cluster: stage-eu, namespace: checkout, env: stage }
+    links:
+      - type: postgres
+        to: pg-core
+        access: read
+        database: pricing
+        tables: [fee_rules, promotions, surge_zones]
+      - type: redis
+        to: redis-cache
+        access: readwrite
+        db: 1
+        keys: ["quote:*", "surge:*"]
+      - type: kafka
+        to: kafka-events
+        consume: [dispatch.supply-snapshot]
+        group: pricing-surge

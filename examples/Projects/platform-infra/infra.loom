@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+# Shared servers run by the platform team. Servers that one team owns outright
+# (payments-db, search-mongo) are declared in that team's repository instead.
+loom: 1
+
+entities:
+  - kind: redis
+    id: redis-sessions
+    name: Session store
+    description: Login sessions and API tokens, read on every authenticated request.
+    owner: team-platform
+    tags: [platform, tier-0]
+    mode: sentinel
+    deploy:
+      - { cluster: prod-eu, namespace: redis, env: prod }
+      - { cluster: prod-us, namespace: redis, env: prod }
+      - { cluster: stage-eu, namespace: redis, env: stage }
+
+  - kind: redis
+    id: redis-cache
+    name: Shared cache
+    description: Menus, price quotes, rate limits, and risk features. Safe to flush.
+    owner: team-platform
+    tags: [platform]
+    mode: standalone
+    deploy:
+      - { cluster: prod-eu, namespace: redis, env: prod }
+      - { cluster: prod-us, namespace: redis, env: prod }
+      - { cluster: stage-eu, namespace: redis, env: stage }
+
+  - kind: redis
+    id: redis-cart
+    name: Cart store
+    description: Shopping carts. Persistent (AOF), 7-day TTL per cart.
+    owner: team-checkout
+    mode: cluster
+    deploy:
+      - { cluster: prod-eu, namespace: redis, env: prod }
+      - { cluster: prod-us, namespace: redis, env: prod }
+      - { cluster: stage-eu, namespace: redis, env: stage }
+
+  - kind: redis
+    id: redis-geo
+    name: Live courier positions
+    description: GEO sets of courier locations, updated every few seconds.
+    owner: team-logistics
+    tags: [tier-0]
+    mode: cluster
+    deploy:
+      - { cluster: prod-eu, namespace: redis, env: prod }
+      - { cluster: prod-us, namespace: redis, env: prod }
+      - { cluster: stage-eu, namespace: redis, env: stage }
+
+  - kind: postgres
+    id: pg-core
+    name: Core Postgres
+    description: Shared Postgres server; one database per small service.
+    owner: team-platform
+    tags: [aurora, postgres-16]
+    deploy:
+      - { cluster: prod-eu, namespace: data, env: prod }
+      - { cluster: prod-us, namespace: data, env: prod }
+      - { cluster: stage-eu, namespace: data, env: stage }
+
+  - kind: postgres
+    id: orders-db
+    name: Orders database
+    owner: team-checkout
+    tags: [aurora, postgres-16, tier-0]
+    deploy:
+      - { cluster: prod-eu, namespace: data, env: prod }
+      - { cluster: prod-us, namespace: data, env: prod }
+      - { cluster: stage-eu, namespace: data, env: stage }
+
+  - kind: postgres
+    id: geo-db
+    name: Logistics database
+    description: Delivery zones and courier assignments.
+    owner: team-logistics
+    tags: [postgis]
+    deploy:
+      - { cluster: prod-eu, namespace: data, env: prod }
+      - { cluster: prod-us, namespace: data, env: prod }
+      - { cluster: stage-eu, namespace: data, env: stage }
+
+  - kind: mysql
+    id: finance-db
+    name: Finance ledger
+    description: Merchant balances and payouts. Audited; schema changes need finance sign-off.
+    owner: team-payments
+    tags: [mariadb, pci-adjacent]
+    deploy:
+      - { cluster: prod-eu, namespace: finance, env: prod }
+      - { cluster: stage-eu, namespace: finance, env: stage }
+
+  - kind: mongodb
+    id: events-lake
+    name: Event lake
+    description: Raw domain events, ML features, and notification logs.
+    owner: team-data
+    tags: [atlas]
+    deploy:
+      - { cluster: prod-eu, namespace: data, env: prod }
+      - { cluster: stage-eu, namespace: data, env: stage }
+
+  - kind: kafka
+    id: kafka-events
+    name: Event bus
+    description: Domain events between teams. Topics are named <domain>.<event>.
+    owner: team-platform
+    tags: [platform, msk]
+    deploy:
+      - { cluster: prod-eu, namespace: kafka, env: prod }
+      - { cluster: stage-eu, namespace: kafka, env: stage }
+
+  - kind: rabbitmq
+    id: rabbit-jobs
+    name: Job broker
+    description: Background jobs and outbound notifications.
+    owner: team-platform
+    tags: [platform]
+    deploy:
+      - { cluster: prod-eu, namespace: rabbitmq, env: prod }
+      - { cluster: stage-eu, namespace: rabbitmq, env: stage }

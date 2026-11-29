@@ -1,0 +1,816 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dustloom.dev/schema/loom/v1.json",
+  "title": "Dustloom architecture file (*.loom)",
+  "description": "Declares entities (apps, web apps, and the Redis, Postgres, MySQL, MongoDB, Kafka, and RabbitMQ servers they use) and the links going out of them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "loom",
+    "entities"
+  ],
+  "properties": {
+    "loom": {
+      "description": "Format version.",
+      "const": 1
+    },
+    "entities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Stable identifier, globally unique across all .loom files: lowercase, digits, '-', '_', '.'.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "maxLength": 128
+    },
+    "deploy": {
+      "description": "Where the entity runs. May run in several places.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cluster"
+        ],
+        "properties": {
+          "cluster": {
+            "description": "Cluster the entity runs in, e.g. prod-eu.",
+            "$ref": "#/$defs/id"
+          },
+          "namespace": {
+            "description": "Kubernetes namespace.",
+            "type": "string"
+          },
+          "env": {
+            "description": "Environment name.",
+            "type": "string",
+            "examples": [
+              "prod",
+              "stage",
+              "dev"
+            ]
+          }
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "description": "Entity kind: app (backend service), web-app (browser frontend), or the server an app uses: redis, postgres, mysql, mongodb, kafka, rabbitmq.",
+          "enum": [
+            "app",
+            "web-app",
+            "redis",
+            "postgres",
+            "mysql",
+            "mongodb",
+            "kafka",
+            "rabbitmq"
+          ]
+        },
+        "id": {
+          "description": "Globally unique id. Other files link to this entity by it.",
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "description": "Display name. Defaults to id.",
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "system": {
+          "description": "Logical group / domain, used for UI grouping and filters.",
+          "$ref": "#/$defs/id"
+        },
+        "owner": {
+          "description": "Owning team or person.",
+          "type": "string"
+        },
+        "tags": {
+          "description": "Free-form labels for search and filters.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "deploy": {
+          "$ref": "#/$defs/deploy"
+        }
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/app"
+        },
+        {
+          "$ref": "#/$defs/web_app"
+        },
+        {
+          "$ref": "#/$defs/redis"
+        },
+        {
+          "$ref": "#/$defs/postgres"
+        },
+        {
+          "$ref": "#/$defs/mysql"
+        },
+        {
+          "$ref": "#/$defs/mongodb"
+        },
+        {
+          "$ref": "#/$defs/kafka"
+        },
+        {
+          "$ref": "#/$defs/rabbitmq"
+        }
+      ]
+    },
+    "app": {
+      "description": "Backend service: may call apps over HTTP and use Redis, databases, and message brokers.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "app"
+        },
+        "language": {
+          "description": "Main implementation language, e.g. go, python, node.",
+          "type": "string"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/link_http"
+              },
+              {
+                "$ref": "#/$defs/link_redis"
+              },
+              {
+                "$ref": "#/$defs/link_postgres"
+              },
+              {
+                "$ref": "#/$defs/link_mysql"
+              },
+              {
+                "$ref": "#/$defs/link_mongodb"
+              },
+              {
+                "$ref": "#/$defs/link_kafka"
+              },
+              {
+                "$ref": "#/$defs/link_rabbitmq"
+              }
+            ]
+          }
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy",
+          "language",
+          "links"
+        ]
+      }
+    },
+    "web_app": {
+      "description": "Browser frontend (SPA / website): may only call apps over HTTP.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "web-app"
+        },
+        "url": {
+          "description": "Public URL users open.",
+          "type": "string"
+        },
+        "framework": {
+          "description": "Frontend framework.",
+          "type": "string",
+          "examples": [
+            "react",
+            "vue",
+            "angular",
+            "next"
+          ]
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link_http"
+          }
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy",
+          "url",
+          "framework",
+          "links"
+        ]
+      }
+    },
+    "redis": {
+      "description": "Redis instance. Has no outgoing links; apps link to it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "redis"
+        },
+        "mode": {
+          "description": "Redis deployment mode.",
+          "enum": [
+            "standalone",
+            "sentinel",
+            "cluster"
+          ],
+          "default": "standalone"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy",
+          "mode"
+        ]
+      }
+    },
+    "postgres": {
+      "description": "PostgreSQL server (also Aurora PostgreSQL, Timescale, Citus). Has no outgoing links; apps link to it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "postgres"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy"
+        ]
+      }
+    },
+    "mysql": {
+      "description": "MySQL server (also MariaDB, Aurora MySQL). Has no outgoing links; apps link to it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "mysql"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy"
+        ]
+      }
+    },
+    "mongodb": {
+      "description": "MongoDB deployment (also Atlas, DocumentDB). Has no outgoing links; apps link to it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "mongodb"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy"
+        ]
+      }
+    },
+    "kafka": {
+      "description": "Kafka cluster (also Redpanda, MSK, Confluent). Has no outgoing links; apps link to it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "kafka"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy"
+        ]
+      }
+    },
+    "rabbitmq": {
+      "description": "RabbitMQ broker. Has no outgoing links; apps link to it.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rabbitmq"
+        }
+      },
+      "propertyNames": {
+        "enum": [
+          "kind",
+          "id",
+          "name",
+          "description",
+          "system",
+          "owner",
+          "tags",
+          "deploy"
+        ]
+      }
+    },
+    "link_env": {
+      "description": "Environments where this link exists, e.g. [prod]. Omit it for every environment the entity is deployed in. Each value must be an env of one of the entity's deploy entries.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "link_http": {
+      "description": "HTTP request from this entity to an app.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to"
+      ],
+      "properties": {
+        "type": {
+          "const": "http"
+        },
+        "to": {
+          "description": "Target app id.",
+          "$ref": "#/$defs/id"
+        },
+        "endpoints": {
+          "description": "'METHOD /path' entries.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|\\*) /"
+          }
+        },
+        "via": {
+          "description": "How the target is reached: ingress host, k8s service DNS, env var name.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    },
+    "link_redis": {
+      "description": "This app reads and/or writes a redis entity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to",
+        "access"
+      ],
+      "properties": {
+        "type": {
+          "const": "redis"
+        },
+        "to": {
+          "description": "Target redis id.",
+          "$ref": "#/$defs/id"
+        },
+        "access": {
+          "description": "read creates app READS -> redis; write creates app WRITES -> redis; readwrite creates both.",
+          "enum": [
+            "read",
+            "write",
+            "readwrite"
+          ]
+        },
+        "db": {
+          "description": "Redis logical database number.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "keys": {
+          "description": "Key patterns used, e.g. session:*",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "via": {
+          "description": "How the target is reached: host, k8s service DNS, env var name.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    },
+    "link_postgres": {
+      "description": "This app reads and/or writes a postgres entity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to",
+        "access"
+      ],
+      "properties": {
+        "type": {
+          "const": "postgres"
+        },
+        "to": {
+          "description": "Target postgres id.",
+          "$ref": "#/$defs/id"
+        },
+        "access": {
+          "description": "read creates app READS -> postgres; write creates app WRITES -> postgres; readwrite creates both.",
+          "enum": [
+            "read",
+            "write",
+            "readwrite"
+          ]
+        },
+        "database": {
+          "description": "Database name on that server.",
+          "type": "string"
+        },
+        "tables": {
+          "description": "Tables used, e.g. orders or billing.invoices (schema.table).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "via": {
+          "description": "How the target is reached: host, k8s service DNS, env var name such as DATABASE_URL.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    },
+    "link_mysql": {
+      "description": "This app reads and/or writes a mysql entity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to",
+        "access"
+      ],
+      "properties": {
+        "type": {
+          "const": "mysql"
+        },
+        "to": {
+          "description": "Target mysql id.",
+          "$ref": "#/$defs/id"
+        },
+        "access": {
+          "description": "read creates app READS -> mysql; write creates app WRITES -> mysql; readwrite creates both.",
+          "enum": [
+            "read",
+            "write",
+            "readwrite"
+          ]
+        },
+        "database": {
+          "description": "Database name on that server.",
+          "type": "string"
+        },
+        "tables": {
+          "description": "Tables used, e.g. orders or billing.invoices (schema.table).",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "via": {
+          "description": "How the target is reached: host, k8s service DNS, env var name such as DATABASE_URL.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    },
+    "link_mongodb": {
+      "description": "This app reads and/or writes a mongodb entity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to",
+        "access"
+      ],
+      "properties": {
+        "type": {
+          "const": "mongodb"
+        },
+        "to": {
+          "description": "Target mongodb id.",
+          "$ref": "#/$defs/id"
+        },
+        "access": {
+          "description": "read creates app READS -> mongodb; write creates app WRITES -> mongodb; readwrite creates both.",
+          "enum": [
+            "read",
+            "write",
+            "readwrite"
+          ]
+        },
+        "database": {
+          "description": "Database name on that server.",
+          "type": "string"
+        },
+        "collections": {
+          "description": "Collections used.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "via": {
+          "description": "How the target is reached: host, k8s service DNS, env var name such as DATABASE_URL.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    },
+    "link_kafka": {
+      "description": "This app produces to and/or consumes from a kafka entity. List produce, consume, or both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "produce"
+          ]
+        },
+        {
+          "required": [
+            "consume"
+          ]
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "kafka"
+        },
+        "to": {
+          "description": "Target kafka id.",
+          "$ref": "#/$defs/id"
+        },
+        "produce": {
+          "description": "Topics this app produces to. Creates app PUBLISHES -> kafka.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "consume": {
+          "description": "Topics this app consumes. Creates app CONSUMES -> kafka.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "group": {
+          "description": "Consumer group of this app; only with consume.",
+          "type": "string"
+        },
+        "via": {
+          "description": "How the cluster is reached: bootstrap servers, env var name.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    },
+    "link_rabbitmq": {
+      "description": "This app publishes to and/or consumes from a rabbitmq entity. List publish, consume, or both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "to"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "publish"
+          ]
+        },
+        {
+          "required": [
+            "consume"
+          ]
+        }
+      ],
+      "properties": {
+        "type": {
+          "const": "rabbitmq"
+        },
+        "to": {
+          "description": "Target rabbitmq id.",
+          "$ref": "#/$defs/id"
+        },
+        "vhost": {
+          "description": "Virtual host, e.g. /shop.",
+          "type": "string"
+        },
+        "publish": {
+          "description": "Where this app publishes. Creates app PUBLISHES -> rabbitmq.",
+          "type": "array",
+          "items": {
+            "description": "An exchange with the routing keys used, or a queue reached through the default exchange.",
+            "type": "object",
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "exchange"
+                ]
+              },
+              {
+                "required": [
+                  "queue"
+                ],
+                "not": {
+                  "required": [
+                    "routing_keys"
+                  ]
+                }
+              }
+            ],
+            "properties": {
+              "exchange": {
+                "description": "Exchange name.",
+                "type": "string",
+                "minLength": 1
+              },
+              "queue": {
+                "description": "Queue name, for the default exchange.",
+                "type": "string",
+                "minLength": 1
+              },
+              "routing_keys": {
+                "description": "Routing keys or binding patterns, e.g. order.created or order.*",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "consume": {
+          "description": "Queues this app consumes. Creates app CONSUMES -> rabbitmq.",
+          "type": "array",
+          "items": {
+            "description": "A queue, with the exchange and routing keys it is bound to.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "queue"
+            ],
+            "dependentRequired": {
+              "routing_keys": [
+                "exchange"
+              ]
+            },
+            "properties": {
+              "queue": {
+                "description": "Queue name.",
+                "type": "string",
+                "minLength": 1
+              },
+              "exchange": {
+                "description": "Exchange the queue is bound to.",
+                "type": "string",
+                "minLength": 1
+              },
+              "routing_keys": {
+                "description": "Routing keys or binding patterns, e.g. order.created or order.*",
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "via": {
+          "description": "How the broker is reached: host, env var name such as AMQP_URL.",
+          "type": "string"
+        },
+        "env": {
+          "$ref": "#/$defs/link_env"
+        },
+        "note": {
+          "description": "Free-text remark.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

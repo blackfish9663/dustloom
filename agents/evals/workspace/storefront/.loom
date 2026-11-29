@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: web-app
+    id: storefront
+    name: Storefront
+    description: Customer-facing shop website.
+    system: shop
+    owner: team-web
+    url: https://shop.example.com
+    framework: react
+    links:
+      - type: http
+        to: app1
+        endpoints:
+          - "* /v1/orders"
+        via: https://api.example.com

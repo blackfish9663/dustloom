@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: api-gateway
+    name: API gateway
+    description: Public API for the customer and courier apps. Auth, rate limits, routing.
+    system: edge
+    owner: team-platform
+    tags: [tier-0]
+    language: go
+    deploy:
+      - { cluster: prod-eu, namespace: edge, env: prod }
+      - { cluster: prod-us, namespace: edge, env: prod }
+      - { cluster: stage-eu, namespace: edge, env: stage }
+    links:
+      - type: http
+        to: identity
+        endpoints: ["* /v1/auth/*", GET /v1/users/me]
+      - type: http
+        to: search
+        endpoints: [GET /v1/search]
+      - type: http
+        to: catalog
+        endpoints: ["GET /v1/merchants/{id}/menu"]
+      - type: http
+        to: cart
+        endpoints: ["* /v1/cart"]
+      - type: http
+        to: orders
+        endpoints: [POST /v1/orders, "GET /v1/orders/{id}"]
+      - type: http
+        to: tracking
+        endpoints: ["GET /v1/orders/{id}/track"]
+        note: Upgraded to a WebSocket.
+      - type: http
+        to: dispatch
+        endpoints: [GET /v1/courier/jobs, "POST /v1/courier/jobs/{id}/accept"]
+      - type: http
+        to: loyalty
+        endpoints: [GET /v1/loyalty/me]
+      - type: http
+        to: recs
+        env: [stage]
+        endpoints: [GET /v1/recommendations]
+        note: A/B experiment; recs runs only in stage until it passes load testing.
+      - type: redis
+        to: redis-sessions
+        access: read
+        keys: ["session:*", "apitoken:*"]
+        via: SESSIONS_REDIS_URL
+      - type: redis
+        to: redis-cache
+        access: readwrite
+        db: 2
+        keys: ["ratelimit:*"]

@@ -1,0 +1,30 @@
+name: release
+
+# Push a tag such as v0.1.0 to publish a GitHub Release with binaries for Linux,
+# macOS, and Windows (amd64 and arm64), and checksums.txt. install.sh downloads them.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Build archives
+        run: scripts/build-release.sh "$GITHUB_REF_NAME" dist
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=
+          case "$GITHUB_REF_NAME" in *-*) prerelease=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes \
+            --title "$GITHUB_REF_NAME" $prerelease

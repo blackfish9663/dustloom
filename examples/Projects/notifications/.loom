@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: notifications
+    name: Notifications
+    description: Push, email, and SMS through external providers (not modeled).
+    system: engagement
+    owner: team-consumer
+    language: typescript
+    deploy:
+      - { cluster: prod-eu, namespace: engagement, env: prod }
+      - { cluster: stage-eu, namespace: engagement, env: stage }
+    links:
+      - type: rabbitmq
+        to: rabbit-jobs
+        vhost: /notify
+        consume:
+          - queue: notify.push
+            exchange: notifications
+            routing_keys: ["order.*"]
+          - queue: notify.email
+            exchange: notifications
+            routing_keys: [order.confirmed, order.cancelled, "payout.*"]
+          - queue: notify.sms
+            exchange: notifications
+            routing_keys: [order.on-the-way]
+      - type: http
+        to: identity
+        endpoints: ["GET /v1/users/{id}/contact"]
+      - type: mongodb
+        to: events-lake
+        access: write
+        database: engagement
+        collections: [notification_log]

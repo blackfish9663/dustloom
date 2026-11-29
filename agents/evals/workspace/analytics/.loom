@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: analytics
+    name: Analytics
+    description: Keeps every order event for reporting.
+    system: analytics
+    language: python
+    deploy:
+      - cluster: prod-us
+        namespace: analytics
+        env: prod
+    links:
+      - type: kafka
+        to: kafka-main
+        consume: [orders.created]
+        group: analytics
+      - type: mongodb
+        to: events-mongo
+        access: write
+        database: analytics
+        collections: [order_events]

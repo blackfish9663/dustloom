@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../../schema/loom.schema.json
+loom: 1
+
+entities:
+  - kind: app
+    id: billing
+    name: Billing
+    description: Invoices every order.
+    system: billing
+    owner: team-billing
+    language: java
+    deploy:
+      - cluster: prod-eu
+        namespace: billing
+        env: prod
+      - cluster: stage-eu
+        namespace: billing
+        env: stage
+    links:
+      - type: kafka
+        to: kafka-main
+        consume: [orders.created, orders.cancelled]
+        group: billing
+      - type: mysql
+        to: billing-db
+        access: readwrite
+        database: billing
+        tables: [invoices, payments]
